@@ -1,0 +1,2 @@
+===== try: clang -mkernel -kext
+===== ok: clang -mkernel -kext

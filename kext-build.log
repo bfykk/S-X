@@ -1,0 +1,22 @@
+ARCH=x86_64 bash scripts/build-kext.sh
+==> SDK: /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
+==> kext headers: /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Kernel.framework/Headers
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Kernel.framework/Headers/IOKit/IOService.h
+==> arch: x86_64
+==> compile
+/Users/runner/work/S-X/S-X/src/SXDriver.cpp:269:54: warning: implicit conversion changes signedness: 'int' to 'unsigned long' [-Wsign-conversion]
+  269 |             pos += snprintf(map + pos, sizeof(map) - pos, "S%d=0x%02X ", i, typ[i]);
+      |                                                    ~ ^~~
+/Users/runner/work/S-X/S-X/src/SXDriver.cpp:272:54: warning: implicit conversion changes signedness: 'int' to 'unsigned long' [-Wsign-conversion]
+  272 |             pos += snprintf(map + pos, sizeof(map) - pos, "S%d=- ", i);
+      |                                                    ~ ^~~
+2 warnings generated.
+==> compile ok
+===== try: clang -mkernel -kext
+===== ok: clang -mkernel -kext
+==> 产物:
+-rwxr-xr-x  1 runner  staff  34000 Dec 13 10:10 /Users/runner/work/S-X/S-X/build/S-X.kext/Contents/MacOS/S-X
+/Users/runner/work/S-X/S-X/build/S-X.kext/Contents/MacOS/S-X: Mach-O 64-bit kext bundle x86_64
+Non-fat file: /Users/runner/work/S-X/S-X/build/S-X.kext/Contents/MacOS/S-X is architecture: x86_64
+/Users/runner/work/S-X/S-X/build/S-X.kext/Contents/Info.plist: OK
+OK  /Users/runner/work/S-X/S-X/build/S-X.kext

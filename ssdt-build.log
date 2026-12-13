@@ -1,0 +1,12 @@
+sed 's/__SLP_TYP__/0x05/g' ACPI/SSDT-SX.dsl > build/SSDT-SX.dsl
+iasl -p build/SSDT-SX.aml build/SSDT-SX.dsl
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     build/SSDT-SX.dsl -    1137 bytes      5 keywords      0 source lines
+AML Output:    build/SSDT-SX.aml -      96 bytes      0 opcodes       5 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 12 Optimizations
+==> build/SSDT-SX.aml  SLP_TYP=0x05
