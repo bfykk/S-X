@@ -28,9 +28,7 @@ jobs:
           sw_vers
           uname -m
           xcodebuild -version
-          SDK="$(xcrun --show-sdk-path)"
-          echo "SDK=$SDK"
-          ls "$SDK/System/Library/Frameworks/Kernel.framework/Headers/IOKit/acpi/" 2>/dev/null || true
+          bash scripts/dump-acpi-api.sh CI-ACPI-HEADERS.txt || true
 
       - name: Install iasl
         run: brew install acpica
@@ -106,6 +104,7 @@ jobs:
           cp kext-build.log CI-KEXT-BUILD.log 2>/dev/null || echo "(no kext log)" > CI-KEXT-BUILD.log
           cp ssdt-build.log CI-SSDT-BUILD.log 2>/dev/null || true
           cp build/link.log CI-LINK.log 2>/dev/null || true
+          cp CI-ACPI-HEADERS.txt . 2>/dev/null || true
           rm -rf build dist
           git checkout -B ci-logs
           git add -A -f .
