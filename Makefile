@@ -6,7 +6,7 @@
 #   make clean
 
 KEXT     := S-X
-VERSION  := 1.0.0
+VERSION  := 1.2.0
 SLP_TYP  ?= 0x05
 BUILD    := build
 DIST     := dist
@@ -35,7 +35,9 @@ dist: all
 	cp $(BUILD)/SSDT-SX.aml $(DIST)/payload/
 	cp ACPI/SSDT-SX.dsl $(DIST)/payload/
 	cp ACPI/patches.plist $(DIST)/payload/
+	cp ACPI/OC-merge.plist $(DIST)/payload/
 	cp README.md $(DIST)/payload/
+	cp USAGE.md $(DIST)/payload/
 	rm -f $(DIST)/$(KEXT).zip
 	cd $(DIST)/payload && zip -qry ../$(KEXT).zip .
 	@echo "==> $(DIST)/$(KEXT).zip"
