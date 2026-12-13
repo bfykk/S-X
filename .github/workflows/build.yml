@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [ main ]
+    paths-ignore: [ '.github/workflows/probe.yml' ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,6 +20,7 @@ jobs:
       - name: Toolchain info
         run: |
           sw_vers
+          uname -m
           xcodebuild -version
           SDK="$(xcrun --show-sdk-path)"
           echo "SDK=$SDK"
@@ -36,6 +38,7 @@ jobs:
       - name: Lint plists
         run: |
           plutil -lint src/Info.plist
+          plutil -lint ACPI/patches.plist
 
       - name: Pack release
         run: make dist && (cd dist && shasum -a 256 S-X.zip > S-X.zip.sha256)
