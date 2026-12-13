@@ -7,7 +7,7 @@
 | 组件 | 位置 | 作用 |
 |---|---|---|
 | `SSDT-SX.aml` | `EFI/OC/ACPI/` | 真正的睡眠态转换（内核启动前注入） |
-| `patches.plist` 里的 4 条 | `config.plist → ACPI → Patch` | 把固件 `_S0/_S1/_S2/_S4` 改名，给 SSDT 让位 |
+| `ACPI → Patch` 的 4 条改名 | `config.plist`（内容在 `OC-merge.plist`） | 把固件 `_S0/_S1/_S2/_S4` 改名，给 SSDT 让位 |
 | `S-X.kext` | `EFI/OC/Kexts/` | 运行时枚举 `_S0.._S5`、校验转换是否生效、打日志 |
 
 ---
@@ -21,39 +21,25 @@ EFI/OC/ACPI/SSDT-SX.aml
 EFI/OC/Kexts/S-X.kext
 ```
 
-### 2. config.plist → ACPI → Add
+### 2. 要改的只有三处（config.plist）
 
-```xml
-<dict>
-    <key>Comment</key><string>S-X sleep router</string>
-    <key>Enabled</key><true/>
-    <key>Path</key><string>SSDT-SX.aml</string>
-</dict>
-```
+打开 `OC-merge.plist`（ProperTree 或任意 plist 编辑器都能直接打开），里面是三个数组：
 
-### 3. config.plist → ACPI → Patch
+| OC-merge.plist 里的键 | 粘到 config.plist 的 |
+|---|---|
+| `ACPI → Add` | `ACPI → Add`（1 条，加载 `SSDT-SX.aml`） |
+| `ACPI → Patch` | `ACPI → Patch`（4 条改名，第 5 条可选且默认关闭） |
+| `Kernel → Add` | `Kernel → Add`（1 条，加载 `S-X.kext`） |
 
-把 `patches.plist` 里的 4 条 Rename 原样粘进数组（`_S0_→XS0_`、`_S1_→XS1_`、`_S2_→XS2_`、`_S4_→XS4_`，`TableSignature` 已限死 DSDT）。
+`patches.plist` 是同一份改名数据单独放出来的（标准 plist，可直接打开），只想补 Patch 时用它。
 
-第 5 条（清 FADT bit21）默认 `Enabled=false`，**只有想让 Windows 也回 S3 时才开**，开了会影响 Windows 的现代待机。
+不要把这两个文件整份替换 config.plist —— 它们是**片段**，只复制对应的条目。
 
-### 4. config.plist → Kernel → Add
-
-```xml
-<dict>
-    <key>BundlePath</key><string>S-X.kext</string>
-    <key>Comment</key><string>S-X</string>
-    <key>Enabled</key><true/>
-    <key>ExecutablePath</key><string>Contents/MacOS/S-X</string>
-    <key>PlistPath</key><string>Contents/Info.plist</string>
-</dict>
-```
-
-### 5. 签名
+### 3. 签名
 
 `Misc → Security → SecureBootModel` 若为 `Default`，未签名 kext 会加载失败，改成 `Disabled`。
 
-### 6. 重启
+### 4. 重启
 
 **顺序不能反**：必须先 Rename 掉固件的 `_S0/_S1/_S2/_S4`，SSDT 里的同名 `Name` 才不撞车；撞了是 `AE_ALREADY_EXISTS`，转换层直接失效（`S-X-Converted` 会是 `No`）。
 

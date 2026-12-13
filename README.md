@@ -30,7 +30,7 @@
 | `_S4` | 存在 | — | Rename 后重定义为 S3 |
 | `_S5` | 存在 | — | 保持关机语义 |
 
-FADT 实测：`PM1A_CNT_BLK = 0x1804`、`PM1_CNT_LEN = 2`、`flags = 0x0020C4F5`（bit21 `LOW_POWER_S0_IDLE_CAPABLE = 1`）。PM1 控制块有效，说明 S3 入口在硬件层是真的能用的；bit21 只是 Windows 侧的声明，macOS 不看它，所以默认不打这条补丁。
+FADT 实测：`PM1A_CNT_BLK = 0x1804`、`PM1_CNT_LEN = 2`、`flags = 0x0020C4F5`（bit21 `LOW_POWER_S0_IDLE_CAPABLE = 1`）。PM1 控制块有效，说明 S3 入口在硬件层是真的能用的；bit21 只是 Windows 侧的声明，macOS 不看它，所以默认不打这条补丁（`patches.plist` 最后一条，默认 `Enabled=false`）。
 
 **`_PTS` 不需要改**：本机 DSDT 里 `_PTS`（约 9KB 的 Switch）本来就带 S3 分支，macOS 睡眠时传的就是 3。真正碍事的是 `_PRW`（本机 62 处唤醒声明）——睡眠秒醒的来源。
 
@@ -41,16 +41,17 @@ python3 tools/gen_ssdt.py --dsdt DSDT.bin --table
 python3 tools/gen_ssdt.py --dsdt DSDT.bin --out build/SSDT-SX.dsl
 ```
 
-## 安装（简介）
+## 安装
 
-1. `SSDT-SX.aml` → `EFI/OC/ACPI/`，`config.plist → ACPI → Add` 启用
-2. `patches.plist` 四条 Rename → `config.plist → ACPI → Patch`
-3. `S-X.kext` → `EFI/OC/Kexts/`，`config.plist → Kernel → Add` 启用
-4. `SecureBootModel` 改成 `Disabled`，重启
+1. 把 `SSDT-SX.aml` 放进 `EFI/OC/ACPI/`，`S-X.kext` 放进 `EFI/OC/Kexts/`。
+2. 打开 `ACPI/OC-merge.plist`（标准 plist，ProperTree 可直接开），把 `ACPI → Add`、`ACPI → Patch`、`Kernel → Add` 三个数组里的条目复制进 `config.plist` 的**同名数组**。
+3. 重启。`Misc → Security → SecureBootModel` 若为 `Default`，未签名的 kext 需要改成 `Disabled`。
 
-详细字段、验证命令、排错表 → **[USAGE.md](USAGE.md)**
+`ACPI/patches.plist` 是单独抽出的 Patch 片段，只想补改名时用它。
 
-## 验证（一眼版）
+**顺序不能反**：先 Rename 掉固件的 `_S0/_S1/_S2/_S4`，SSDT 里的同名 `Name` 才不会撞车（撞了是 `AE_ALREADY_EXISTS`，转换层直接失效）。
+
+## 验证
 
 ```bash
 ioreg -lw0 | grep -i '"S-X'     # S-X-Converted = Yes 就是转换生效
@@ -65,11 +66,11 @@ make kext                 # 需要 Xcode
 make dist                 # -> dist/S-X.zip
 ```
 
-CI：push 到 `main` 自动编译并上传 artifact；打 `v*` tag（或提交信息带 `[release]`）自动发 Release，版本号读 `VERSION` 文件。编译日志同步到 `ci-logs` 分支。
+CI：push 到 `main` 自动编译并上传 artifact；打 `v*` tag（或提交信息带 `[release]`）自动发 Release，版本号读 `VERSION` 文件。
 
 ## 已知边界
 
-CI 保证：ACPI 编译、kext 链接、plist 校验、打包、Release 发布。**真机睡眠/唤醒行为必须你在 macOS 上跑一次并用 `tools/sx-verify.sh` 回收日志**，这部分无法在流水线里验证。
+CI 保证：ACPI 编译（含 AML 头部与 SLP_TYP 字节校验）、kext 链接、plist 能被 `plutil -lint` 解析、打包、Release 发布。**真机睡眠/唤醒行为必须你在 macOS 上跑一次并用 `tools/sx-verify.sh` 回收日志**，这部分无法在流水线里验证。
 
 ## License
 
