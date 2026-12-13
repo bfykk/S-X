@@ -41,7 +41,7 @@ OSDefineMetaClassAndStructors(SXDriver, IOService)
 
 bool SXDriver::init(OSDictionary *dictionary)
 {
-    if (!super::init(dictionary))
+    if (!IOService::init(dictionary))
         return false;
 
     /* -sxoff : 本次启动不启用 S-X 守卫（排错用） */
@@ -56,12 +56,12 @@ bool SXDriver::init(OSDictionary *dictionary)
 
 void SXDriver::free()
 {
-    super::free();
+    IOService::free();
 }
 
 bool SXDriver::start(IOService *provider)
 {
-    if (!super::start(provider))
+    if (!IOService::start(provider))
         return false;
 
     fEnabled = !fBootArgOff;
@@ -79,8 +79,8 @@ bool SXDriver::start(IOService *provider)
     return true;
 }
 
-void SXDriver::stop(IOService *provider)
+void SXDriver::stop(IOService *prov)
 {
     SX_LOG("stopping");
-    super::stop(provider);
+    IOService::stop(prov);
 }
