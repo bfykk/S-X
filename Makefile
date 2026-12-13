@@ -6,7 +6,7 @@
 #   make clean
 
 KEXT     := S-X
-VERSION  := 1.2.0
+VERSION  := 1.2.1
 SLP_TYP  ?= 0x05
 BUILD    := build
 DIST     := dist
