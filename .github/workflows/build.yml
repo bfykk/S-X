@@ -3,7 +3,6 @@ name: build
 on:
   push:
     branches: [ main ]
-    paths-ignore: [ '.github/workflows/probe.yml' ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -16,6 +15,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          V="$(cat VERSION | tr -d ' \r\n')"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
 
       - name: Toolchain info
         run: |
@@ -59,19 +65,37 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: S-X
+          name: S-X-v${{ steps.ver.outputs.version }}
           path: |
             dist/S-X.zip
             dist/S-X.zip.sha256
 
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish release (tag push, or commit message contains [release])
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]'))
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: S-X ${{ steps.ver.outputs.tag }}
+          body: |
+            ## S-X ${{ steps.ver.outputs.version }}
+
+            S0ix / 现代待机平台上，把所有睡眠态（S0/S1/S2/S4）统一路由到 S3。
+
+            ### 包含
+            - `S-X.kext` — 运行时守卫（内核日志 + IORegistry 识别与记录）
+            - `SSDT-SX.aml` — ACPI 转换层（真正把睡眠态改成 S3 的地方）
+            - `SSDT-SX.dsl` — 转换层源码
+            - `patches.plist` — config.plist 的 ACPI -> Patch 片段
+
+            ### 安装
+            1. `SSDT-SX.aml` → `EFI/OC/ACPI/`，`config.plist -> ACPI -> Add` 启用
+            2. `patches.plist` 的四条 Rename → `config.plist -> ACPI -> Patch`
+            3. `S-X.kext` → `EFI/OC/Kexts/`，`config.plist -> Kernel -> Add` 启用
+
+            详见 README。
           files: |
             dist/S-X.zip
             dist/S-X.zip.sha256
-          generate_release_notes: true
 
       - name: Dump build logs to ci-logs branch
         if: always()
@@ -82,7 +106,6 @@ jobs:
           cp kext-build.log CI-KEXT-BUILD.log 2>/dev/null || echo "(no kext log)" > CI-KEXT-BUILD.log
           cp ssdt-build.log CI-SSDT-BUILD.log 2>/dev/null || true
           cp build/link.log CI-LINK.log 2>/dev/null || true
-          cp build/SSDT-SX.dsl CI-SSDT.dsl 2>/dev/null || true
           rm -rf build dist
           git checkout -B ci-logs
           git add -A -f .
