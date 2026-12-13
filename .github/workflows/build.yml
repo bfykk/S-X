@@ -30,10 +30,23 @@ jobs:
         run: brew install acpica
 
       - name: Build SSDT
-        run: make ssdt SLP_TYP=${{ vars.SLP_TYP || '0x05' }}
+        run: |
+          set -o pipefail
+          make ssdt SLP_TYP=${{ vars.SLP_TYP || '0x05' }} 2>&1 | tee ssdt-build.log
 
       - name: Build S-X.kext
-        run: make kext
+        run: |
+          set -o pipefail
+          make kext 2>&1 | tee kext-build.log || true
+          if [ ! -f build/S-X.kext/Contents/MacOS/S-X ]; then
+            {
+              echo '### kext build failed'
+              echo '```'
+              tail -n 150 kext-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Lint plists
         run: |
