@@ -9,9 +9,15 @@ BUNDLE="$BUILD/$NAME.kext"
 ARCH="${ARCH:-x86_64}"
 SDK="$(xcrun --show-sdk-path)"
 
+# kext 的头不在普通 SDK 里，在 Kernel.framework 的 Headers 下
+KH="$SDK/System/Library/Frameworks/Kernel.framework/Headers"
+KPH="$SDK/System/Library/Frameworks/Kernel.framework/PrivateHeaders"
+
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUILD"
 
 echo "==> SDK: $SDK"
+echo "==> kext headers: $KH"
+ls "$KH/IOKit/IOService.h" 2>/dev/null || echo "!! 找不到 $KH/IOKit/IOService.h"
 echo "==> arch: $ARCH"
 
 OBJ="$BUILD/SXDriver.o"
@@ -25,7 +31,7 @@ if ! xcrun clang++ -arch "$ARCH" -isysroot "$SDK" \
     -fno-asynchronous-unwind-tables -fno-stack-protector \
     -mmacosx-version-min=10.15 \
     -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DAPPLE -DNeXT \
-    -I "$ROOT/src" -O2 -Wall \
+    -I "$KH" -I "$KPH" -I "$ROOT/src" -O2 -Wall \
     -c "$ROOT/src/SXDriver.cpp" -o "$OBJ" ; then
     echo "!! 编译失败（上面的报错就是原因）"
     exit 1
