@@ -72,3 +72,18 @@ jobs:
             dist/S-X.zip
             dist/S-X.zip.sha256
           generate_release_notes: true
+
+      - name: Dump build logs to ci-logs branch
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "sx-ci"
+          git config user.email "sx-ci@users.noreply.github.com"
+          git checkout -B ci-logs
+          cp kext-build.log CI-KEXT-BUILD.log 2>/dev/null || echo "(no kext log)" > CI-KEXT-BUILD.log
+          cp ssdt-build.log CI-SSDT-BUILD.log 2>/dev/null || true
+          cp build/link.log CI-LINK.log 2>/dev/null || true
+          cp build/SSDT-SX.dsl CI-SSDT.dsl 2>/dev/null || true
+          git add -f CI-KEXT-BUILD.log CI-SSDT-BUILD.log CI-LINK.log CI-SSDT.dsl 2>/dev/null || true
+          git commit -m "ci log ${{ github.run_id }}" || true
+          git push -f origin ci-logs
