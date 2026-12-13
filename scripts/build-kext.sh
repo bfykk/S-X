@@ -8,7 +8,6 @@ BUILD="$ROOT/build"
 BUNDLE="$BUILD/$NAME.kext"
 ARCH="${ARCH:-x86_64}"
 SDK="$(xcrun --show-sdk-path)"
-CXX="xcrun clang++"
 
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUILD"
 
@@ -20,7 +19,7 @@ OUT="$BUNDLE/Contents/MacOS/$NAME"
 
 # ---------- 编译 ----------
 echo "==> compile"
-if ! "$CXX" -arch "$ARCH" -isysroot "$SDK" \
+if ! xcrun clang++ -arch "$ARCH" -isysroot "$SDK" \
     -mkernel -fapple-kext \
     -fno-builtin -fno-common -fno-exceptions -fno-rtti -nostdinc++ \
     -fno-asynchronous-unwind-tables -fno-stack-protector \
@@ -31,7 +30,7 @@ if ! "$CXX" -arch "$ARCH" -isysroot "$SDK" \
     echo "!! 编译失败（上面的报错就是原因）"
     exit 1
 fi
-echo "==> compile ok: $(ls -l "$OBJ" | awk '{print $5" bytes"}')"
+echo "==> compile ok"
 
 rm -f "$OUT"
 LOG="$BUILD/link.log"
@@ -50,18 +49,18 @@ attempt () {
 }
 
 attempt "clang -mkernel -kext" \
-    "$CXX" -arch "$ARCH" -isysroot "$SDK" -mkernel -nostdlib \
+    xcrun clang++ -arch "$ARCH" -isysroot "$SDK" -mkernel -nostdlib \
     -Wl,-kext -Wl,-undefined,dynamic_lookup -o "$OUT" "$OBJ" \
 || attempt "ld -r + platform_version" \
-    ld -arch "$ARCH" -r -o "$OUT" "$OBJ" -undefined dynamic_lookup \
+    xcrun ld -arch "$ARCH" -r -o "$OUT" "$OBJ" -undefined dynamic_lookup \
     -platform_version macos 10.15 10.15 \
 || attempt "ld -r classic" \
-    ld -arch "$ARCH" -r -o "$OUT" "$OBJ" -undefined dynamic_lookup \
+    xcrun ld -arch "$ARCH" -r -o "$OUT" "$OBJ" -undefined dynamic_lookup \
 || attempt "clang -nostdlib -Wl,-r" \
-    "$CXX" -arch "$ARCH" -isysroot "$SDK" -nostdlib -Wl,-r \
+    xcrun clang++ -arch "$ARCH" -isysroot "$SDK" -nostdlib -Wl,-r \
     -Wl,-undefined,dynamic_lookup -o "$OUT" "$OBJ" \
 || attempt "ld -kext" \
-    ld -arch "$ARCH" -kext -o "$OUT" "$OBJ" -undefined dynamic_lookup \
+    xcrun ld -arch "$ARCH" -kext -o "$OUT" "$OBJ" -undefined dynamic_lookup \
 || true
 
 if [ ! -s "$OUT" ]; then
