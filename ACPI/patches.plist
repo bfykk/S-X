@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  S-X : ACPI -> Patch 片段
+  直接粘到 config.plist 的 ACPI -> Patch 数组里（不要整个文件替换 config.plist）。
+
+  作用：把固件 DSDT 里的 _S0_/_S1_/_S2_/_S4_ 改名，给 SSDT-SX 让出命名空间。
+  TableSignature 限定 DSDT，不会误伤 SSDT。
+-->
+<plist version="1.0">
+<array>
+    <dict>
+        <key>Base</key><string></string>
+        <key>BaseSkip</key><integer>0</integer>
+        <key>Comment</key><string>S-X: rename _S0_ to XS0_</string>
+        <key>Count</key><integer>1</integer>
+        <key>Enabled</key><true/>
+        <key>Find</key><data>X1MwXw==</data>
+        <key>Limit</key><integer>0</integer>
+        <key>Mask</key><data></data>
+        <key>OemTableId</key><data></data>
+        <key>Replace</key><data>WFMwXw==</data>
+        <key>ReplaceMask</key><data></data>
+        <key>Skip</key><integer>0</integer>
+        <key>TableLength</key><integer>0</integer>
+        <key>TableSignature</key><data>RFNEVA==</data>
+    </dict>
+    <dict>
+        <key>Base</key><string></string>
+        <key>BaseSkip</key><integer>0</integer>
+        <key>Comment</key><string>S-X: rename _S1_ to XS1_</string>
+        <key>Count</key><integer>1</integer>
+        <key>Enabled</key><true/>
+        <key>Find</key><data>X1MxXw==</data>
+        <key>Limit</key><integer>0</integer>
+        <key>Mask</key><data></data>
+        <key>OemTableId</key><data></data>
+        <key>Replace</key><data>WFMxXw==</data>
+        <key>ReplaceMask</key><data></data>
+        <key>Skip</key><integer>0</integer>
+        <key>TableLength</key><integer>0</integer>
+        <key>TableSignature</key><data>RFNEVA==</data>
+    </dict>
+    <dict>
+        <key>Base</key><string></string>
+        <key>BaseSkip</key><integer>0</integer>
+        <key>Comment</key><string>S-X: rename _S2_ to XS2_</string>
+        <key>Count</key><integer>1</integer>
+        <key>Enabled</key><true/>
+        <key>Find</key><data>X1MyXw==</data>
+        <key>Limit</key><integer>0</integer>
+        <key>Mask</key><data></data>
+        <key>OemTableId</key><data></data>
+        <key>Replace</key><data>WFMyXw==</data>
+        <key>ReplaceMask</key><data></data>
+        <key>Skip</key><integer>0</integer>
+        <key>TableLength</key><integer>0</integer>
+        <key>TableSignature</key><data>RFNEVA==</data>
+    </dict>
+    <dict>
+        <key>Base</key><string></string>
+        <key>BaseSkip</key><integer>0</integer>
+        <key>Comment</key><string>S-X: rename _S4_ to XS4_</string>
+        <key>Count</key><integer>1</integer>
+        <key>Enabled</key><true/>
+        <key>Find</key><data>X1M0Xw==</data>
+        <key>Limit</key><integer>0</integer>
+        <key>Mask</key><data></data>
+        <key>OemTableId</key><data></data>
+        <key>Replace</key><data>WFM0Xw==</data>
+        <key>ReplaceMask</key><data></data>
+        <key>Skip</key><integer>0</integer>
+        <key>TableLength</key><integer>0</integer>
+        <key>TableSignature</key><data>RFNEVA==</data>
+    </dict>
+    <dict>
+        <key>Base</key><string></string>
+        <key>BaseSkip</key><integer>0</integer>
+        <key>Comment</key><string>S-X: clear FADT bit21 LOW_POWER_S0_IDLE_CAPABLE (optional, affects Windows too)</string>
+        <key>Count</key><integer>1</integer>
+        <key>Enabled</key><false/>
+        <key>Find</key><data>9cQgAA==</data>
+        <key>Limit</key><integer>0</integer>
+        <key>Mask</key><data></data>
+        <key>OemTableId</key><data></data>
+        <key>Replace</key><data>9cQAAA==</data>
+        <key>ReplaceMask</key><data></data>
+        <key>Skip</key><integer>0</integer>
+        <key>TableLength</key><integer>0</integer>
+        <key>TableSignature</key><data>RkFEUA==</data>
+    </dict>
+</array>
+</plist>
