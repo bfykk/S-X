@@ -53,6 +53,13 @@ jobs:
       - name: Build S-X.kext
         run: make kext
 
+      - name: Verify kext version matches VERSION
+        run: |
+          V=$(tr -d ' \r\n' < VERSION)
+          K=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" build/S-X.kext/Contents/Info.plist)
+          echo "VERSION=$V  kext=$K"
+          if [ "$V" != "$K" ]; then echo "!! version mismatch"; exit 1; fi
+
       - name: Resolve version
         id: ver
         run: echo "value=$(tr -d ' \r\n' < VERSION)" >> "$GITHUB_OUTPUT"

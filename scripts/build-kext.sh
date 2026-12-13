@@ -77,6 +77,16 @@ fi
 
 cp "$ROOT/src/Info.plist" "$BUNDLE/Contents/Info.plist"
 
+# 版本号以 VERSION 文件为唯一来源，避免 plist 与发布包不一致
+if [ -f "$ROOT/VERSION" ]; then
+    VER="$(tr -d ' \r\n' < "$ROOT/VERSION")"
+    if [ -n "$VER" ]; then
+        /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VER" "$BUNDLE/Contents/Info.plist" 2>/dev/null || true
+        /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VER" "$BUNDLE/Contents/Info.plist" 2>/dev/null || true
+        echo "==> kext version = $VER"
+    fi
+fi
+
 echo "==> 产物:"
 ls -l "$OUT"
 file "$OUT" || true
